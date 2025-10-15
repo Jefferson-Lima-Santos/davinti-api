@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36401.2 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DaVincNetApi", "DaVincNetApi\DaVincNetApi.csproj", "{4A3B262F-F0FC-45E8-AF56-0B04DC8C7428}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{4A3B262F-F0FC-45E8-AF56-0B04DC8C7428}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4A3B262F-F0FC-45E8-AF56-0B04DC8C7428}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4A3B262F-F0FC-45E8-AF56-0B04DC8C7428}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4A3B262F-F0FC-45E8-AF56-0B04DC8C7428}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {FD2DCD7C-E4E5-44B8-8AC6-FBE87A5EEFA5}
+	EndGlobalSection
+EndGlobal

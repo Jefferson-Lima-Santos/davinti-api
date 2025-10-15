@@ -1,0 +1,261 @@
+﻿using DaVincNetApi.Contacts.Entities;
+using Supabase;
+
+namespace DaVincNetApi.Contacts.Repositories
+{
+    public class SupabaseContactRepository : IContactRepository
+    {
+        private readonly Client _supabaseClient;
+        private readonly ILogger<SupabaseContactRepository> _logger;
+
+        public SupabaseContactRepository(Client supabaseClient, ILogger<SupabaseContactRepository> logger)
+        {
+            _supabaseClient = supabaseClient;
+            _logger = logger;
+        }
+
+        public async Task<Guid> CreateAsync(Contact contact, CancellationToken cancellationToken)
+        {
+            try
+            {
+                if (contact.Id == Guid.Empty)
+                {
+                    contact.Id = Guid.NewGuid();
+                }
+
+                var result = await _supabaseClient
+                    .From<Contact>()
+                    .Insert(contact);
+
+                if (result?.Models?.FirstOrDefault() is Contact insertedContact)
+                {
+                    _logger.LogInformation($"Contact created successfully with ID: {insertedContact.Id}");
+                    return insertedContact.Id;
+                }
+
+                throw new InvalidOperationException("Failed to create contact - no data returned");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error creating contact: {Message}", ex.Message);
+                throw;
+            }
+        }
+
+        public async Task<bool> UpdateAsync(Contact contact, CancellationToken cancellationToken)
+        {
+            try
+            {
+                var result = await _supabaseClient
+                    .From<Contact>()
+                    .Where(x => x.Id == contact.Id)
+                    .Update(contact);
+
+                if (result?.Models?.Any() == true)
+                {
+                    _logger.LogInformation($"Contact updated successfully with ID: {contact.Id}");
+                    return true;
+                }
+
+                _logger.LogWarning($"No contact found to update with ID: {contact.Id}");
+                return false;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error updating contact: {Message}", ex.Message);
+                throw;
+            }
+        }
+
+        public async Task<Contact?> GetByIdAsync(Guid id, CancellationToken cancellationToken)
+        {
+            try
+            {
+                var result = await _supabaseClient
+                    .From<Contact>()
+                    .Where(x => x.Id == id)
+                    .Single();
+
+                return result;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting contact by id {Id}: {Message}", id, ex.Message);
+                return null;
+            }
+        }
+
+        public async Task<Guid> CreateTelefoneAsync(Telefone telefone, CancellationToken cancellationToken)
+        {
+            try
+            {
+                if (telefone.Id == Guid.Empty)
+                {
+                    telefone.Id = Guid.NewGuid();
+                }
+
+                var result = await _supabaseClient
+                    .From<Telefone>()
+                    .Insert(telefone);
+
+                if (result?.Models?.FirstOrDefault() is Telefone insertedTelefone)
+                {
+                    _logger.LogInformation($"Telefone created successfully with ID: {insertedTelefone.Id}");
+                    return insertedTelefone.Id;
+                }
+
+                throw new InvalidOperationException("Failed to create telefone - no data returned");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error creating telefone: {Message}", ex.Message);
+                throw;
+            }
+        }
+
+        public async Task<bool> DeleteTelefonesByContactIdAsync(Guid contactId, CancellationToken cancellationToken)
+        {
+            try
+            {
+                await _supabaseClient
+                    .From<Telefone>()
+                    .Where(x => x.IdContato == contactId)
+                    .Delete();
+
+                _logger.LogInformation($"Telefones deleted for contact ID: {contactId}");
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error deleting telefones for contact {ContactId}: {Message}", contactId, ex.Message);
+                return false;
+            }
+        }
+
+        public async Task<(List<Contact> contacts, int totalCount)> GetPaginatedAsync(int page, int pageSize, string search, CancellationToken cancellationToken)
+        {
+            try
+            {
+                _logger.LogInformation($"GetPaginatedAsync called with: page={page}, pageSize={pageSize}, search='{search}'");
+
+                var offset = (page - 1) * pageSize;
+
+                // If no search term, get all contacts with pagination
+                if (string.IsNullOrEmpty(search))
+                {
+                    _logger.LogInformation("No search term provided, getting all contacts");
+                    
+                    // Get total count
+                    var allContactsResult = await _supabaseClient.From<Contact>().Get();
+                    var totalCount = allContactsResult?.Models?.Count ?? 0;
+
+                    // Get paginated results
+                    var paginatedResult = await _supabaseClient
+                        .From<Contact>()
+                        .Range(offset, offset + pageSize - 1)
+                        .Order("NOME", Supabase.Postgrest.Constants.Ordering.Ascending)
+                        .Get();
+
+                    var contacts = paginatedResult?.Models ?? new List<Contact>();
+                    
+                    _logger.LogInformation($"Retrieved {contacts.Count} contacts from page {page} (total: {totalCount})");
+                    return (contacts, totalCount);
+                }
+                
+                // If search term provided, filter results
+                _logger.LogInformation($"Search term provided: '{search}', applying filter");
+                
+                try 
+                {
+                    _logger.LogInformation("Attempting filter with column name 'NOME'");
+                    
+                    // Get filtered count
+                    var filteredCountResult = await _supabaseClient
+                        .From<Contact>()
+                        .Filter("NOME", Supabase.Postgrest.Constants.Operator.ILike, $"%{search}%")
+                        .Get();
+                    
+                    var filteredTotalCount = filteredCountResult?.Models?.Count ?? 0;
+                    _logger.LogInformation($"Filtered total count: {filteredTotalCount}");
+
+                    // Get filtered paginated results
+                    var filteredPaginatedResult = await _supabaseClient
+                        .From<Contact>()
+                        .Filter("NOME", Supabase.Postgrest.Constants.Operator.ILike, $"%{search}%")
+                        .Range(offset, offset + pageSize - 1)
+                        .Order("NOME", Supabase.Postgrest.Constants.Ordering.Ascending)
+                        .Get();
+
+                    var filteredContacts = filteredPaginatedResult?.Models ?? new List<Contact>();
+                    
+                    _logger.LogInformation($"Retrieved {filteredContacts.Count} filtered contacts from page {page}");
+                    
+                    if (filteredContacts.Any())
+                    {
+                        _logger.LogInformation($"First filtered contact: {filteredContacts.First().Nome}");
+                    }
+
+                    return (filteredContacts, filteredTotalCount);
+                }
+                catch (Exception filterEx)
+                {
+                    _logger.LogError(filterEx, $"Error applying filter with 'NOME': {filterEx.Message}");
+                    
+                    // Fallback: try with property name instead of column name
+                    try
+                    {
+                        _logger.LogInformation("Attempting filter with property name 'Nome'");
+                        
+                        var fallbackCountResult = await _supabaseClient
+                            .From<Contact>()
+                            .Filter("Nome", Supabase.Postgrest.Constants.Operator.ILike, $"%{search}%")
+                            .Get();
+                        
+                        var fallbackTotalCount = fallbackCountResult?.Models?.Count ?? 0;
+                        _logger.LogInformation($"Fallback total count: {fallbackTotalCount}");
+
+                        var fallbackPaginatedResult = await _supabaseClient
+                            .From<Contact>()
+                            .Filter("Nome", Supabase.Postgrest.Constants.Operator.ILike, $"%{search}%")
+                            .Range(offset, offset + pageSize - 1)
+                            .Order("Nome", Supabase.Postgrest.Constants.Ordering.Ascending)
+                            .Get();
+
+                        var fallbackContacts = fallbackPaginatedResult?.Models ?? new List<Contact>();
+                        
+                        _logger.LogInformation($"Retrieved {fallbackContacts.Count} fallback filtered contacts");
+                        return (fallbackContacts, fallbackTotalCount);
+                    }
+                    catch (Exception fallbackEx)
+                    {
+                        _logger.LogError(fallbackEx, $"Fallback filter also failed: {fallbackEx.Message}");
+                        throw;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting paginated contacts: {Message}", ex.Message);
+                return (new List<Contact>(), 0);
+            }
+        }
+
+        public async Task<List<Telefone>> GetTelefonesByContactIdAsync(Guid contactId, CancellationToken cancellationToken)
+        {
+            try
+            {
+                var result = await _supabaseClient
+                    .From<Telefone>()
+                    .Where(x => x.IdContato == contactId)
+                    .Get();
+
+                return result?.Models ?? new List<Telefone>();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting telefones for contact {ContactId}: {Message}", contactId, ex.Message);
+                return new List<Telefone>();
+            }
+        }
+    }
+}

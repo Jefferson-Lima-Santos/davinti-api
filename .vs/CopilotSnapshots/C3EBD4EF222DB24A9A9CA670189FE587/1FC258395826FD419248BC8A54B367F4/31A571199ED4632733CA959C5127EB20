@@ -1,0 +1,21 @@
+﻿{
+  "ConnectionStrings": {
+    "DefaultConnection": "Host=db.velehcgyhojsvhmxpgvb.supabase.co;Database=postgres;Username=postgres;Password=davinti1232025;Port=5432;SSL Mode=Require;Trust Server Certificate=true;",
+    "LocalConnection": "Host=localhost;Database=davincnetapi_local;Username=postgres;Password=localpassword;Port=5432;"
+  },
+  "DatabaseSettings": {
+    "UseLocalFallback": false,
+    "ConnectionTimeout": 30,
+    "MaxRetryAttempts": 3,
+    "RetryDelaySeconds": 5
+  },
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning",
+      "Microsoft.EntityFrameworkCore.Database.Connection": "Information",
+      "Microsoft.EntityFrameworkCore.Database.Command": "Information"
+    }
+  },
+  "AllowedHosts": "*"
+}

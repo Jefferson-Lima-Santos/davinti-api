@@ -1,0 +1,108 @@
+﻿using DaVincNetApi.Contacts.Commands;
+using DaVincNetApi.Contacts.Queries;
+using DaVincNetApi.Contacts.Repositories;
+using DaVincNetApi.Mediator;
+using DaVincNetApi.Mediator.Notifications;
+using MediatR;
+using Microsoft.AspNetCore.Mvc;
+
+namespace DaVincNetApi.Api.Controllers;
+
+[ApiController]
+[Route("api/[controller]")]
+public class ContactsController(
+    ILogger<ContactsController> logger,
+    INotificationHandler<DomainNotification> notifications, 
+    IMediatorHandler mediator,
+    IContactRepository contactRepository) : ApiController(logger, notifications)
+{
+    private readonly IMediatorHandler _mediator = mediator;
+    private readonly IContactRepository _contactRepository = contactRepository;
+
+    [HttpPost("Create")]
+    public async Task<IActionResult> CreateContact([FromBody] CreateContactCommand command,
+            CancellationToken cancellationToken)
+    {
+        var result = await _mediator.SendCommand(command, cancellationToken);
+        return ResponseApi(result);
+    }
+
+    [HttpPut("Update")]
+    public async Task<IActionResult> UpdateContact([FromBody] UpdateContactCommand command,
+            CancellationToken cancellationToken)
+    {
+        var result = await _mediator.SendCommand(command, cancellationToken);
+        return ResponseApi(result);
+    }
+
+    [HttpGet("{id:guid}")]
+    public async Task<IActionResult> GetContactById(Guid id, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var contact = await _contactRepository.GetByIdAsync(id, cancellationToken);
+            if (contact == null)
+            {
+                return NotFound(new { Message = "Contato não encontrado" });
+            }
+
+            var telefones = await _contactRepository.GetTelefonesByContactIdAsync(id, cancellationToken);
+            
+            var result = new
+            {
+                Id = contact.Id,
+                Nome = contact.Nome,
+                Idade = contact.Idade,
+                Telefones = telefones.Select(t => new { Numero = t.Numero }).ToList()
+            };
+
+            return ResponseApi(result);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error getting contact by ID {Id}", id);
+            return StatusCode(500, new { Message = "Erro interno do servidor" });
+        }
+    }
+
+    [HttpGet("GetPaginated")]
+    public async Task<IActionResult> GetPaginated([FromQuery] PaginationsFilterModel paginationsFilterModel,, 
+        CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            
+            //var totalItems = allContacts.Count;
+            //var totalPages = (int)Math.Ceiling((double)totalItems / pageSize);
+            
+            //var paginatedContacts = allContacts
+            //    .Skip((page - 1) * pageSize)
+            //    .Take(pageSize)
+            //    .Select(c => new
+            //    {
+            //        Id = c.Id,
+            //        Nome = c.Nome,
+            //        Idade = c.Idade
+            //    })
+            //    .ToList();
+
+            //var result = new
+            //{
+            //    Data = paginatedContacts,
+            //    Page = page,
+            //    PageSize = pageSize,
+            //    TotalItems = totalItems,
+            //    TotalPages = totalPages,
+            //    HasNextPage = page < totalPages,
+            //    HasPreviousPage = page > 1
+            //};
+
+            return ResponseApi(result);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error getting paginated contacts");
+            return StatusCode(500, new { Message = "Erro interno do servidor" });
+        }
+    }
+}

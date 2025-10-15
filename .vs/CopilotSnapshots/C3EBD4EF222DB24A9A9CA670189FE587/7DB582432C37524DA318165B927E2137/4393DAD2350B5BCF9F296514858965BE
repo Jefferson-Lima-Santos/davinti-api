@@ -1,0 +1,14 @@
+﻿using DaVincNetApi.Contacts.Entities;
+
+namespace DaVincNetApi.Contacts.Repositories
+{
+    public interface IContactRepository
+    {
+        Task<long> CreateAsync(Contact contact, CancellationToken cancellationToken);
+        Contact GetByNome(string nome);
+        Task<Contact?> GetByNomeAsync(string nome, CancellationToken cancellationToken);
+        Task<Contact?> GetByIdAsync(long id, CancellationToken cancellationToken);
+        Task<long> CreateTelefoneAsync(Telefone telefone, CancellationToken cancellationToken);
+        Task<List<Contact>> GetAllAsync(CancellationToken cancellationToken);
+    }
+}

@@ -1,0 +1,25 @@
+﻿using DaVincNetApi.Contacts.Repositories;
+using Microsoft.EntityFrameworkCore;
+
+namespace DaVincNetApi.Configuration
+{
+    public static class DatabaseConfiguration
+    {
+        public static IServiceCollection AddDatabaseConfiguration(this IServiceCollection services, IConfiguration configuration)
+        {
+            services.AddDbContext<ContactDbContext>(options =>
+                options.UseNpgsql(configuration.GetConnectionString("DefaultConnection")));
+
+            services.AddScoped<IContactRepository, ContactRepository>();
+
+            return services;
+        }
+
+        public static void EnsureDatabaseCreated(this IServiceProvider serviceProvider)
+        {
+            using var scope = serviceProvider.CreateScope();
+            var context = scope.ServiceProvider.GetRequiredService<ContactDbContext>();
+            context.Database.EnsureCreated();
+        }
+    }
+}

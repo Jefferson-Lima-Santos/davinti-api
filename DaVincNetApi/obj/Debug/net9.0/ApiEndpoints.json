@@ -1,0 +1,18 @@
+[
+  {
+    "ContainingType": "DaVincNetApi.Api.Controllers.ContactsController",
+    "Method": "GetStatusPixRecorrente",
+    "RelativePath": "api/Contacts/contact/create",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "command",
+        "Type": "DaVincNetApi.Contacts.Commands.CreateContactCommand",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  }
+]

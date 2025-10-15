@@ -1,0 +1,394 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Repos\\Meu\\DaVincNetApi\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{4A3B262F-F0FC-45E8-AF56-0B04DC8C7428}|DaVincNetApi\\DaVincNetApi.csproj|c:\\repos\\meu\\davincnetapi\\davincnetapi\\contacts\\queries\\getallpaginatedquery.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{4A3B262F-F0FC-45E8-AF56-0B04DC8C7428}|DaVincNetApi\\DaVincNetApi.csproj|solutionrelative:davincnetapi\\contacts\\queries\\getallpaginatedquery.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{4A3B262F-F0FC-45E8-AF56-0B04DC8C7428}|DaVincNetApi\\DaVincNetApi.csproj|c:\\repos\\meu\\davincnetapi\\davincnetapi\\contacts\\repositories\\supabasecontactrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{4A3B262F-F0FC-45E8-AF56-0B04DC8C7428}|DaVincNetApi\\DaVincNetApi.csproj|solutionrelative:davincnetapi\\contacts\\repositories\\supabasecontactrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{4A3B262F-F0FC-45E8-AF56-0B04DC8C7428}|DaVincNetApi\\DaVincNetApi.csproj|c:\\repos\\meu\\davincnetapi\\davincnetapi\\contacts\\repositories\\icontactrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{4A3B262F-F0FC-45E8-AF56-0B04DC8C7428}|DaVincNetApi\\DaVincNetApi.csproj|solutionrelative:davincnetapi\\contacts\\repositories\\icontactrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{4A3B262F-F0FC-45E8-AF56-0B04DC8C7428}|DaVincNetApi\\DaVincNetApi.csproj|c:\\repos\\meu\\davincnetapi\\davincnetapi\\contacts\\validator\\getallpaginatedqueryvalidator.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{4A3B262F-F0FC-45E8-AF56-0B04DC8C7428}|DaVincNetApi\\DaVincNetApi.csproj|solutionrelative:davincnetapi\\contacts\\validator\\getallpaginatedqueryvalidator.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{4A3B262F-F0FC-45E8-AF56-0B04DC8C7428}|DaVincNetApi\\DaVincNetApi.csproj|c:\\repos\\meu\\davincnetapi\\davincnetapi\\contacts\\validator\\createcontactcommandvalidator.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{4A3B262F-F0FC-45E8-AF56-0B04DC8C7428}|DaVincNetApi\\DaVincNetApi.csproj|solutionrelative:davincnetapi\\contacts\\validator\\createcontactcommandvalidator.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{4A3B262F-F0FC-45E8-AF56-0B04DC8C7428}|DaVincNetApi\\DaVincNetApi.csproj|c:\\repos\\meu\\davincnetapi\\davincnetapi\\configuration\\databaseconfiguration.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{4A3B262F-F0FC-45E8-AF56-0B04DC8C7428}|DaVincNetApi\\DaVincNetApi.csproj|solutionrelative:davincnetapi\\configuration\\databaseconfiguration.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{4A3B262F-F0FC-45E8-AF56-0B04DC8C7428}|DaVincNetApi\\DaVincNetApi.csproj|c:\\repos\\meu\\davincnetapi\\davincnetapi\\mediator\\notifications\\validationbehavior.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{4A3B262F-F0FC-45E8-AF56-0B04DC8C7428}|DaVincNetApi\\DaVincNetApi.csproj|solutionrelative:davincnetapi\\mediator\\notifications\\validationbehavior.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{4A3B262F-F0FC-45E8-AF56-0B04DC8C7428}|DaVincNetApi\\DaVincNetApi.csproj|c:\\repos\\meu\\davincnetapi\\davincnetapi\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{4A3B262F-F0FC-45E8-AF56-0B04DC8C7428}|DaVincNetApi\\DaVincNetApi.csproj|solutionrelative:davincnetapi\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{4A3B262F-F0FC-45E8-AF56-0B04DC8C7428}|DaVincNetApi\\DaVincNetApi.csproj|c:\\repos\\meu\\davincnetapi\\davincnetapi\\controllers\\contactscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{4A3B262F-F0FC-45E8-AF56-0B04DC8C7428}|DaVincNetApi\\DaVincNetApi.csproj|solutionrelative:davincnetapi\\controllers\\contactscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{4A3B262F-F0FC-45E8-AF56-0B04DC8C7428}|DaVincNetApi\\DaVincNetApi.csproj|c:\\repos\\meu\\davincnetapi\\davincnetapi\\contacts\\commands\\updatecontactcommand.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{4A3B262F-F0FC-45E8-AF56-0B04DC8C7428}|DaVincNetApi\\DaVincNetApi.csproj|solutionrelative:davincnetapi\\contacts\\commands\\updatecontactcommand.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{4A3B262F-F0FC-45E8-AF56-0B04DC8C7428}|DaVincNetApi\\DaVincNetApi.csproj|c:\\repos\\meu\\davincnetapi\\davincnetapi\\contacts\\validator\\updatecontactcommandvalidator.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{4A3B262F-F0FC-45E8-AF56-0B04DC8C7428}|DaVincNetApi\\DaVincNetApi.csproj|solutionrelative:davincnetapi\\contacts\\validator\\updatecontactcommandvalidator.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{4A3B262F-F0FC-45E8-AF56-0B04DC8C7428}|DaVincNetApi\\DaVincNetApi.csproj|c:\\repos\\meu\\davincnetapi\\davincnetapi\\contacts\\queries\\contactdto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{4A3B262F-F0FC-45E8-AF56-0B04DC8C7428}|DaVincNetApi\\DaVincNetApi.csproj|solutionrelative:davincnetapi\\contacts\\queries\\contactdto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{4A3B262F-F0FC-45E8-AF56-0B04DC8C7428}|DaVincNetApi\\DaVincNetApi.csproj|c:\\repos\\meu\\davincnetapi\\davincnetapi\\properties\\launchsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{4A3B262F-F0FC-45E8-AF56-0B04DC8C7428}|DaVincNetApi\\DaVincNetApi.csproj|solutionrelative:davincnetapi\\properties\\launchsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{4A3B262F-F0FC-45E8-AF56-0B04DC8C7428}|DaVincNetApi\\DaVincNetApi.csproj|c:\\repos\\meu\\davincnetapi\\davincnetapi\\contacts\\commands\\createcontactcommand.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{4A3B262F-F0FC-45E8-AF56-0B04DC8C7428}|DaVincNetApi\\DaVincNetApi.csproj|solutionrelative:davincnetapi\\contacts\\commands\\createcontactcommand.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{4A3B262F-F0FC-45E8-AF56-0B04DC8C7428}|DaVincNetApi\\DaVincNetApi.csproj|c:\\repos\\meu\\davincnetapi\\davincnetapi\\contacts\\entities\\telefone.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{4A3B262F-F0FC-45E8-AF56-0B04DC8C7428}|DaVincNetApi\\DaVincNetApi.csproj|solutionrelative:davincnetapi\\contacts\\entities\\telefone.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{4A3B262F-F0FC-45E8-AF56-0B04DC8C7428}|DaVincNetApi\\DaVincNetApi.csproj|c:\\repos\\meu\\davincnetapi\\davincnetapi\\davincnetapi.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|",
+      "RelativeMoniker": "D:0:0:{4A3B262F-F0FC-45E8-AF56-0B04DC8C7428}|DaVincNetApi\\DaVincNetApi.csproj|solutionrelative:davincnetapi\\davincnetapi.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{4A3B262F-F0FC-45E8-AF56-0B04DC8C7428}|DaVincNetApi\\DaVincNetApi.csproj|c:\\repos\\meu\\davincnetapi\\davincnetapi\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{4A3B262F-F0FC-45E8-AF56-0B04DC8C7428}|DaVincNetApi\\DaVincNetApi.csproj|solutionrelative:davincnetapi\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{4A3B262F-F0FC-45E8-AF56-0B04DC8C7428}|DaVincNetApi\\DaVincNetApi.csproj|c:\\repos\\meu\\davincnetapi\\davincnetapi\\controllers\\apicontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{4A3B262F-F0FC-45E8-AF56-0B04DC8C7428}|DaVincNetApi\\DaVincNetApi.csproj|solutionrelative:davincnetapi\\controllers\\apicontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{4A3B262F-F0FC-45E8-AF56-0B04DC8C7428}|DaVincNetApi\\DaVincNetApi.csproj|c:\\repos\\meu\\davincnetapi\\davincnetapi\\response\\result.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{4A3B262F-F0FC-45E8-AF56-0B04DC8C7428}|DaVincNetApi\\DaVincNetApi.csproj|solutionrelative:davincnetapi\\response\\result.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{4A3B262F-F0FC-45E8-AF56-0B04DC8C7428}|DaVincNetApi\\DaVincNetApi.csproj|c:\\repos\\meu\\davincnetapi\\davincnetapi\\response\\messageerror.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{4A3B262F-F0FC-45E8-AF56-0B04DC8C7428}|DaVincNetApi\\DaVincNetApi.csproj|solutionrelative:davincnetapi\\response\\messageerror.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{4A3B262F-F0FC-45E8-AF56-0B04DC8C7428}|DaVincNetApi\\DaVincNetApi.csproj|c:\\repos\\meu\\davincnetapi\\davincnetapi\\mediator\\notifications\\domainnotification.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{4A3B262F-F0FC-45E8-AF56-0B04DC8C7428}|DaVincNetApi\\DaVincNetApi.csproj|solutionrelative:davincnetapi\\mediator\\notifications\\domainnotification.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{4A3B262F-F0FC-45E8-AF56-0B04DC8C7428}|DaVincNetApi\\DaVincNetApi.csproj|c:\\repos\\meu\\davincnetapi\\davincnetapi\\contacts\\entities\\contact.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{4A3B262F-F0FC-45E8-AF56-0B04DC8C7428}|DaVincNetApi\\DaVincNetApi.csproj|solutionrelative:davincnetapi\\contacts\\entities\\contact.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 5,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "GetAllPaginatedQueryValidator.cs",
+              "DocumentMoniker": "C:\\Repos\\Meu\\DaVincNetApi\\DaVincNetApi\\Contacts\\Validator\\GetAllPaginatedQueryValidator.cs",
+              "RelativeDocumentMoniker": "DaVincNetApi\\Contacts\\Validator\\GetAllPaginatedQueryValidator.cs",
+              "ToolTip": "C:\\Repos\\Meu\\DaVincNetApi\\DaVincNetApi\\Contacts\\Validator\\GetAllPaginatedQueryValidator.cs",
+              "RelativeToolTip": "DaVincNetApi\\Contacts\\Validator\\GetAllPaginatedQueryValidator.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAYAAAAFAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-10-15T03:15:42.303Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "Program.cs",
+              "DocumentMoniker": "C:\\Repos\\Meu\\DaVincNetApi\\DaVincNetApi\\Program.cs",
+              "RelativeDocumentMoniker": "DaVincNetApi\\Program.cs",
+              "ToolTip": "C:\\Repos\\Meu\\DaVincNetApi\\DaVincNetApi\\Program.cs",
+              "RelativeToolTip": "DaVincNetApi\\Program.cs",
+              "ViewState": "AgIAAA0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-10-15T03:11:00.381Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "ValidationBehavior.cs",
+              "DocumentMoniker": "C:\\Repos\\Meu\\DaVincNetApi\\DaVincNetApi\\Mediator\\Notifications\\ValidationBehavior.cs",
+              "RelativeDocumentMoniker": "DaVincNetApi\\Mediator\\Notifications\\ValidationBehavior.cs",
+              "ToolTip": "C:\\Repos\\Meu\\DaVincNetApi\\DaVincNetApi\\Mediator\\Notifications\\ValidationBehavior.cs",
+              "RelativeToolTip": "DaVincNetApi\\Mediator\\Notifications\\ValidationBehavior.cs",
+              "ViewState": "AgIAACAAAAAAAAAAAAA9wAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-10-15T03:10:43.605Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "IContactRepository.cs",
+              "DocumentMoniker": "C:\\Repos\\Meu\\DaVincNetApi\\DaVincNetApi\\Contacts\\Repositories\\IContactRepository.cs",
+              "RelativeDocumentMoniker": "DaVincNetApi\\Contacts\\Repositories\\IContactRepository.cs",
+              "ToolTip": "C:\\Repos\\Meu\\DaVincNetApi\\DaVincNetApi\\Contacts\\Repositories\\IContactRepository.cs",
+              "RelativeToolTip": "DaVincNetApi\\Contacts\\Repositories\\IContactRepository.cs",
+              "ViewState": "AgIAAAQAAAAAAAAAAAAYwAsAAABCAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-10-15T02:06:45.917Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 11,
+              "Title": "ContactDto.cs",
+              "DocumentMoniker": "C:\\Repos\\Meu\\DaVincNetApi\\DaVincNetApi\\Contacts\\Queries\\ContactDto.cs",
+              "RelativeDocumentMoniker": "DaVincNetApi\\Contacts\\Queries\\ContactDto.cs",
+              "ToolTip": "C:\\Repos\\Meu\\DaVincNetApi\\DaVincNetApi\\Contacts\\Queries\\ContactDto.cs",
+              "RelativeToolTip": "DaVincNetApi\\Contacts\\Queries\\ContactDto.cs",
+              "ViewState": "AgIAAA8AAAAAAAAAAAAUwBkAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-10-15T02:06:33.459Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "GetAllPaginatedQuery.cs",
+              "DocumentMoniker": "C:\\Repos\\Meu\\DaVincNetApi\\DaVincNetApi\\Contacts\\Queries\\GetAllPaginatedQuery.cs",
+              "RelativeDocumentMoniker": "DaVincNetApi\\Contacts\\Queries\\GetAllPaginatedQuery.cs",
+              "ToolTip": "C:\\Repos\\Meu\\DaVincNetApi\\DaVincNetApi\\Contacts\\Queries\\GetAllPaginatedQuery.cs",
+              "RelativeToolTip": "DaVincNetApi\\Contacts\\Queries\\GetAllPaginatedQuery.cs",
+              "ViewState": "AgIAAC4AAAAAAAAAAAAjwDoAAAA2AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-10-15T01:56:43.027Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 21,
+              "Title": "Contact.cs",
+              "DocumentMoniker": "C:\\Repos\\Meu\\DaVincNetApi\\DaVincNetApi\\Contacts\\Entities\\Contact.cs",
+              "RelativeDocumentMoniker": "DaVincNetApi\\Contacts\\Entities\\Contact.cs",
+              "ToolTip": "C:\\Repos\\Meu\\DaVincNetApi\\DaVincNetApi\\Contacts\\Entities\\Contact.cs",
+              "RelativeToolTip": "DaVincNetApi\\Contacts\\Entities\\Contact.cs",
+              "ViewState": "AgIAABgAAAAAAAAAAIBYwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-10-15T01:42:01.945Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 10,
+              "Title": "UpdateContactCommandValidator.cs",
+              "DocumentMoniker": "C:\\Repos\\Meu\\DaVincNetApi\\DaVincNetApi\\Contacts\\Validator\\UpdateContactCommandValidator.cs",
+              "RelativeDocumentMoniker": "DaVincNetApi\\Contacts\\Validator\\UpdateContactCommandValidator.cs",
+              "ToolTip": "C:\\Repos\\Meu\\DaVincNetApi\\DaVincNetApi\\Contacts\\Validator\\UpdateContactCommandValidator.cs",
+              "RelativeToolTip": "DaVincNetApi\\Contacts\\Validator\\UpdateContactCommandValidator.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAYAAABXAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-10-15T01:20:20.883Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 9,
+              "Title": "UpdateContactCommand.cs",
+              "DocumentMoniker": "C:\\Repos\\Meu\\DaVincNetApi\\DaVincNetApi\\Contacts\\Commands\\UpdateContactCommand.cs",
+              "RelativeDocumentMoniker": "DaVincNetApi\\Contacts\\Commands\\UpdateContactCommand.cs",
+              "ToolTip": "C:\\Repos\\Meu\\DaVincNetApi\\DaVincNetApi\\Contacts\\Commands\\UpdateContactCommand.cs",
+              "RelativeToolTip": "DaVincNetApi\\Contacts\\Commands\\UpdateContactCommand.cs",
+              "ViewState": "AgIAADIAAAAAAAAAAAAAwD4AAABIAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-10-15T01:19:20.113Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "SupabaseContactRepository.cs",
+              "DocumentMoniker": "C:\\Repos\\Meu\\DaVincNetApi\\DaVincNetApi\\Contacts\\Repositories\\SupabaseContactRepository.cs",
+              "RelativeDocumentMoniker": "DaVincNetApi\\Contacts\\Repositories\\SupabaseContactRepository.cs",
+              "ToolTip": "C:\\Repos\\Meu\\DaVincNetApi\\DaVincNetApi\\Contacts\\Repositories\\SupabaseContactRepository.cs",
+              "RelativeToolTip": "DaVincNetApi\\Contacts\\Repositories\\SupabaseContactRepository.cs",
+              "ViewState": "AgIAAH4AAAAAAAAAAAAlwIoAAAAUAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-10-15T00:44:09.696Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 14,
+              "Title": "Telefone.cs",
+              "DocumentMoniker": "C:\\Repos\\Meu\\DaVincNetApi\\DaVincNetApi\\Contacts\\Entities\\Telefone.cs",
+              "RelativeDocumentMoniker": "DaVincNetApi\\Contacts\\Entities\\Telefone.cs",
+              "ToolTip": "C:\\Repos\\Meu\\DaVincNetApi\\DaVincNetApi\\Contacts\\Entities\\Telefone.cs",
+              "RelativeToolTip": "DaVincNetApi\\Contacts\\Entities\\Telefone.cs",
+              "ViewState": "AgIAAAsAAAAAAAAAAAAwwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-10-15T00:43:49.016Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 16,
+              "Title": "appsettings.json",
+              "DocumentMoniker": "C:\\Repos\\Meu\\DaVincNetApi\\DaVincNetApi\\appsettings.json",
+              "RelativeDocumentMoniker": "DaVincNetApi\\appsettings.json",
+              "ToolTip": "C:\\Repos\\Meu\\DaVincNetApi\\DaVincNetApi\\appsettings.json",
+              "RelativeToolTip": "DaVincNetApi\\appsettings.json",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2025-10-15T00:12:51.997Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 12,
+              "Title": "launchSettings.json",
+              "DocumentMoniker": "C:\\Repos\\Meu\\DaVincNetApi\\DaVincNetApi\\Properties\\launchSettings.json",
+              "RelativeDocumentMoniker": "DaVincNetApi\\Properties\\launchSettings.json",
+              "ToolTip": "C:\\Repos\\Meu\\DaVincNetApi\\DaVincNetApi\\Properties\\launchSettings.json",
+              "RelativeToolTip": "DaVincNetApi\\Properties\\launchSettings.json",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAEAAAAUAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2025-10-15T00:12:40.152Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "DatabaseConfiguration.cs",
+              "DocumentMoniker": "C:\\Repos\\Meu\\DaVincNetApi\\DaVincNetApi\\Configuration\\DatabaseConfiguration.cs",
+              "RelativeDocumentMoniker": "DaVincNetApi\\Configuration\\DatabaseConfiguration.cs",
+              "ToolTip": "C:\\Repos\\Meu\\DaVincNetApi\\DaVincNetApi\\Configuration\\DatabaseConfiguration.cs",
+              "RelativeToolTip": "DaVincNetApi\\Configuration\\DatabaseConfiguration.cs",
+              "ViewState": "AgIAAAMAAAAAAAAAAAAAAAoAAABBAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-10-15T00:04:42.127Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "CreateContactCommandValidator.cs",
+              "DocumentMoniker": "C:\\Repos\\Meu\\DaVincNetApi\\DaVincNetApi\\Contacts\\Validator\\CreateContactCommandValidator.cs",
+              "RelativeDocumentMoniker": "DaVincNetApi\\Contacts\\Validator\\CreateContactCommandValidator.cs",
+              "ToolTip": "C:\\Repos\\Meu\\DaVincNetApi\\DaVincNetApi\\Contacts\\Validator\\CreateContactCommandValidator.cs",
+              "RelativeToolTip": "DaVincNetApi\\Contacts\\Validator\\CreateContactCommandValidator.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAUAAAAEAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-10-14T23:37:23.266Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 15,
+              "Title": "DaVincNetApi.csproj",
+              "DocumentMoniker": "C:\\Repos\\Meu\\DaVincNetApi\\DaVincNetApi\\DaVincNetApi.csproj",
+              "RelativeDocumentMoniker": "DaVincNetApi\\DaVincNetApi.csproj",
+              "ToolTip": "C:\\Repos\\Meu\\DaVincNetApi\\DaVincNetApi\\DaVincNetApi.csproj",
+              "RelativeToolTip": "DaVincNetApi\\DaVincNetApi.csproj",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAiwAoAAABOAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
+              "WhenOpened": "2025-10-14T23:31:12.907Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 17,
+              "Title": "ApiController.cs",
+              "DocumentMoniker": "C:\\Repos\\Meu\\DaVincNetApi\\DaVincNetApi\\Controllers\\ApiController.cs",
+              "RelativeDocumentMoniker": "DaVincNetApi\\Controllers\\ApiController.cs",
+              "ToolTip": "C:\\Repos\\Meu\\DaVincNetApi\\DaVincNetApi\\Controllers\\ApiController.cs",
+              "RelativeToolTip": "DaVincNetApi\\Controllers\\ApiController.cs",
+              "ViewState": "AgIAAA4AAAAAAAAAAAAwwCMAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-10-14T23:24:42.433Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 13,
+              "Title": "CreateContactCommand.cs",
+              "DocumentMoniker": "C:\\Repos\\Meu\\DaVincNetApi\\DaVincNetApi\\Contacts\\Commands\\CreateContactCommand.cs",
+              "RelativeDocumentMoniker": "DaVincNetApi\\Contacts\\Commands\\CreateContactCommand.cs",
+              "ToolTip": "C:\\Repos\\Meu\\DaVincNetApi\\DaVincNetApi\\Contacts\\Commands\\CreateContactCommand.cs",
+              "RelativeToolTip": "DaVincNetApi\\Contacts\\Commands\\CreateContactCommand.cs",
+              "ViewState": "AgIAACwAAAAAAAAAAAAAADkAAAAWAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-10-14T23:23:04.499Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 19,
+              "Title": "MessageError.cs",
+              "DocumentMoniker": "C:\\Repos\\Meu\\DaVincNetApi\\DaVincNetApi\\Response\\MessageError.cs",
+              "RelativeDocumentMoniker": "DaVincNetApi\\Response\\MessageError.cs",
+              "ToolTip": "C:\\Repos\\Meu\\DaVincNetApi\\DaVincNetApi\\Response\\MessageError.cs",
+              "RelativeToolTip": "DaVincNetApi\\Response\\MessageError.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAoAAAAFAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-10-14T23:20:10.877Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 18,
+              "Title": "Result.cs",
+              "DocumentMoniker": "C:\\Repos\\Meu\\DaVincNetApi\\DaVincNetApi\\Response\\Result.cs",
+              "RelativeDocumentMoniker": "DaVincNetApi\\Response\\Result.cs",
+              "ToolTip": "C:\\Repos\\Meu\\DaVincNetApi\\DaVincNetApi\\Response\\Result.cs",
+              "RelativeToolTip": "DaVincNetApi\\Response\\Result.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAYAAAAnAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-10-14T23:19:53.842Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 20,
+              "Title": "DomainNotification.cs",
+              "DocumentMoniker": "C:\\Repos\\Meu\\DaVincNetApi\\DaVincNetApi\\Mediator\\Notifications\\DomainNotification.cs",
+              "RelativeDocumentMoniker": "DaVincNetApi\\Mediator\\Notifications\\DomainNotification.cs",
+              "ToolTip": "C:\\Repos\\Meu\\DaVincNetApi\\DaVincNetApi\\Mediator\\Notifications\\DomainNotification.cs",
+              "RelativeToolTip": "DaVincNetApi\\Mediator\\Notifications\\DomainNotification.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAMAAAAWAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-10-14T23:18:27.061Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 8,
+              "Title": "ContactsController.cs",
+              "DocumentMoniker": "C:\\Repos\\Meu\\DaVincNetApi\\DaVincNetApi\\Controllers\\ContactsController.cs",
+              "RelativeDocumentMoniker": "DaVincNetApi\\Controllers\\ContactsController.cs",
+              "ToolTip": "C:\\Repos\\Meu\\DaVincNetApi\\DaVincNetApi\\Controllers\\ContactsController.cs",
+              "RelativeToolTip": "DaVincNetApi\\Controllers\\ContactsController.cs",
+              "ViewState": "AgIAABwAAAAAAAAAAAAiwCAAAABiAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-10-14T23:12:35.607Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

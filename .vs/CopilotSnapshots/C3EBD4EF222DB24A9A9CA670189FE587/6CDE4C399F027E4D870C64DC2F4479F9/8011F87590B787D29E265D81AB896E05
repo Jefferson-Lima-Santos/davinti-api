@@ -1,0 +1,259 @@
+﻿using DaVincNetApi.Contacts.Commands;
+using DaVincNetApi.Contacts.Repositories;
+using DaVincNetApi.Utilities;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using System.Net.NetworkInformation;
+using System.Net.Sockets;
+using System.Text.RegularExpressions;
+
+namespace DaVincNetApi.Configuration
+{
+    public class DatabaseSettings
+    {
+        public bool UseLocalFallback { get; set; } = false;
+        public int ConnectionTimeout { get; set; } = 30;
+        public int MaxRetryAttempts { get; set; } = 3;
+        public int RetryDelaySeconds { get; set; } = 5;
+    }
+
+    public static class DatabaseConfiguration
+    {
+        public static IServiceCollection AddDatabaseConfiguration(this IServiceCollection services, IConfiguration configuration)
+        {
+            var dbSettings = new DatabaseSettings();
+            configuration.GetSection("DatabaseSettings").Bind(dbSettings);
+            services.AddSingleton(dbSettings);
+
+            services.AddDbContext<ContactDbContext>(options =>
+            {
+                var connectionString = GetConnectionString(configuration, dbSettings);
+                options.UseNpgsql(connectionString, 
+                    npgsqlOptions => 
+                    {
+                        npgsqlOptions.EnableRetryOnFailure(
+                            maxRetryCount: dbSettings.MaxRetryAttempts,
+                            maxRetryDelay: TimeSpan.FromSeconds(dbSettings.RetryDelaySeconds * 2),
+                            errorCodesToAdd: null);
+                        npgsqlOptions.CommandTimeout(dbSettings.ConnectionTimeout);
+                    });
+            });
+
+            services.AddScoped<IContactRepository, ContactRepository>();
+
+            return services;
+        }
+
+        private static string GetConnectionString(IConfiguration configuration, DatabaseSettings settings)
+        {
+            var primaryConnection = configuration.GetConnectionString("DefaultConnection");
+            
+            if (!settings.UseLocalFallback || string.IsNullOrEmpty(configuration.GetConnectionString("LocalConnection")))
+            {
+                return primaryConnection ?? throw new InvalidOperationException("DefaultConnection not found in configuration");
+            }
+
+            return configuration.GetConnectionString("LocalConnection") ?? primaryConnection ?? 
+                   throw new InvalidOperationException("No valid connection string found in configuration");
+        }
+
+        public static async Task<bool> EnsureDatabaseCreatedAsync(this IServiceProvider serviceProvider)
+        {
+            var dbSettings = serviceProvider.GetRequiredService<DatabaseSettings>();
+            var maxRetries = dbSettings.MaxRetryAttempts;
+            var delayBetweenRetries = dbSettings.RetryDelaySeconds * 1000;
+
+            for (int attempt = 1; attempt <= maxRetries; attempt++)
+            {
+                try
+                {
+                    using var scope = serviceProvider.CreateScope();
+                    var context = scope.ServiceProvider.GetRequiredService<ContactDbContext>();
+                    var logger = scope.ServiceProvider.GetService<ILogger<ContactDbContext>>();
+
+                    await RunNetworkDiagnostics(serviceProvider, logger);
+                    if (!await TestDatabaseConnectionAsync(context, logger))
+                    {
+                        logger?.LogWarning($"Database connection test failed on attempt {attempt}/{maxRetries}");
+                        
+                        if (attempt < maxRetries)
+                        {
+                            logger?.LogInformation($"Retrying in {delayBetweenRetries/1000} seconds...");
+                            await Task.Delay(delayBetweenRetries);
+                            continue;
+                        }
+                        
+                        var configuration = serviceProvider.GetRequiredService<IConfiguration>();
+                        if (!dbSettings.UseLocalFallback && !string.IsNullOrEmpty(configuration.GetConnectionString("LocalConnection")))
+                        {
+                            logger?.LogInformation("Attempting to use local fallback database...");
+                            return await TryLocalFallback(serviceProvider);
+                        }
+                        
+                        return false;
+                    }
+
+                    var created = await context.Database.EnsureCreatedAsync();
+                    logger?.LogInformation(created ? "Database created successfully" : "Database already exists");
+                    
+                    return true;
+                }
+                catch (SocketException ex) when (ex.Message.Contains("não é conhecido") || ex.Message.Contains("not known"))
+                {
+                    var logger = serviceProvider.GetService<ILogger<ContactDbContext>>();
+                    logger?.LogError($"Network connectivity issue on attempt {attempt}/{maxRetries}: {ex.Message}");
+                    
+                    await RunNetworkDiagnostics(serviceProvider, logger);
+                    
+                    if (attempt < maxRetries)
+                    {
+                        logger?.LogInformation($"Retrying database connection in {delayBetweenRetries/1000} seconds...");
+                        await Task.Delay(delayBetweenRetries);
+                    }
+                    else
+                    {
+                        var configuration = serviceProvider.GetRequiredService<IConfiguration>();
+                        if (!dbSettings.UseLocalFallback && !string.IsNullOrEmpty(configuration.GetConnectionString("LocalConnection")))
+                        {
+                            logger?.LogInformation("Remote database unreachable. Attempting to use local fallback database...");
+                            return await TryLocalFallback(serviceProvider);
+                        }
+                        
+                        logger?.LogError($"Failed to connect to database after {maxRetries} attempts. Please check your internet connection and database configuration.");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    var logger = serviceProvider.GetService<ILogger<ContactDbContext>>();
+                    logger?.LogError($"Database initialization error on attempt {attempt}/{maxRetries}: {ex.Message}");
+                    
+                    if (attempt < maxRetries)
+                    {
+                        await Task.Delay(delayBetweenRetries);
+                    }
+                    else
+                    {
+                        logger?.LogError($"Failed to initialize database after {maxRetries} attempts: {ex}");
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        private static async Task<bool> TryLocalFallback(IServiceProvider serviceProvider)
+        {
+            try
+            {
+                var configuration = serviceProvider.GetRequiredService<IConfiguration>();
+                var localConnectionString = configuration.GetConnectionString("LocalConnection");
+                
+                if (string.IsNullOrEmpty(localConnectionString))
+                {
+                    return false;
+                }
+
+                using var scope = serviceProvider.CreateScope();
+                var logger = scope.ServiceProvider.GetService<ILogger<ContactDbContext>>();
+                
+                logger?.LogInformation("Testing local fallback database connection...");
+                
+                var optionsBuilder = new DbContextOptionsBuilder<ContactDbContext>();
+                optionsBuilder.UseNpgsql(localConnectionString);
+                
+                using var localContext = new ContactDbContext(optionsBuilder.Options);
+                
+                if (await localContext.Database.CanConnectAsync())
+                {
+                    await localContext.Database.EnsureCreatedAsync();
+                    logger?.LogInformation("Successfully connected to local fallback database");
+                    return true;
+                }
+                
+                logger?.LogWarning("Local fallback database is not available either");
+                return false;
+            }
+            catch (Exception ex)
+            {
+                var logger = serviceProvider.GetService<ILogger<ContactDbContext>>();
+                logger?.LogError($"Failed to connect to local fallback database: {ex.Message}");
+                return false;
+            }
+        }
+
+        private static async Task RunNetworkDiagnostics(IServiceProvider serviceProvider, ILogger? logger)
+        {
+            try
+            {
+                var configuration = serviceProvider.GetRequiredService<IConfiguration>();
+                var connectionString = configuration.GetConnectionString("DefaultConnection");
+                
+                if (string.IsNullOrEmpty(connectionString))
+                {
+                    logger?.LogError("Connection string is null or empty");
+                    return;
+                }
+                
+                var hostMatch = Regex.Match(connectionString, @"Host=([^;]+)", RegexOptions.IgnoreCase);
+                var portMatch = Regex.Match(connectionString, @"Port=(\d+)", RegexOptions.IgnoreCase);
+                
+                if (hostMatch.Success)
+                {
+                    var hostname = hostMatch.Groups[1].Value;
+                    var port = portMatch.Success ? int.Parse(portMatch.Groups[1].Value) : 5432;
+                    
+                    logger?.LogInformation("Running network diagnostics...");
+                    var diagnostics = await NetworkDiagnostics.DiagnoseConnectionAsync(hostname, port);
+                    logger?.LogInformation($"Network Diagnostics:\n{diagnostics}");
+                }
+            }
+            catch (Exception ex)
+            {
+                logger?.LogError($"Failed to run network diagnostics: {ex.Message}");
+            }
+        }
+
+        private static async Task<bool> TestDatabaseConnectionAsync(ContactDbContext context, ILogger? logger)
+        {
+            try
+            {
+                var canConnect = await context.Database.CanConnectAsync();
+                if (canConnect)
+                {
+                    logger?.LogInformation("Database connection test successful");
+                    return true;
+                }
+                
+                logger?.LogWarning("Database connection test failed - cannot connect");
+                return false;
+            }
+            catch (Exception ex)
+            {
+                logger?.LogError($"Database connection test failed: {ex.Message}");
+                return false;
+            }
+        }
+
+        public static void EnsureDatabaseCreated(this IServiceProvider serviceProvider)
+        {
+            try
+            {
+                var task = serviceProvider.EnsureDatabaseCreatedAsync();
+                task.Wait();
+                
+                if (!task.Result)
+                {
+                    var logger = serviceProvider.GetService<ILogger<ContactDbContext>>();
+                    logger?.LogWarning("Database initialization completed with warnings. The application will continue but database operations may fail.");
+                }
+            }
+            catch (AggregateException ex)
+            {
+                var logger = serviceProvider.GetService<ILogger<ContactDbContext>>();
+                logger?.LogError($"Database initialization failed: {ex.InnerException?.Message ?? ex.Message}");
+                
+                logger?.LogWarning("Application starting without database initialization. Database operations will fail until connection is restored.");
+            }
+        }
+    }
+}

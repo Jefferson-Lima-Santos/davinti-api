@@ -1,0 +1,94 @@
+﻿# Script de Diagnóstico de Conectividade Supabase
+# Execute este script no PowerShell para testar a conectividade
+
+Write-Host "=== DIAGNÓSTICO DE CONECTIVIDADE SUPABASE ===" -ForegroundColor Green
+Write-Host ""
+
+$hostname = "db.velehcgyhojsvhmxpgvb.supabase.co"
+$port = 5432
+
+# Teste 1: DNS Resolution
+Write-Host "1. Testando resolução DNS..." -ForegroundColor Yellow
+try {
+    $dnsResult = Resolve-DnsName -Name $hostname -ErrorAction Stop
+    Write-Host "   ✓ DNS OK: $($dnsResult.IPAddress -join ', ')" -ForegroundColor Green
+} catch {
+    Write-Host "   ✗ DNS FALHOU: $($_.Exception.Message)" -ForegroundColor Red
+}
+
+Write-Host ""
+
+# Teste 2: Ping
+Write-Host "2. Testando ping..." -ForegroundColor Yellow
+try {
+    $pingResult = Test-Connection -ComputerName $hostname -Count 2 -Quiet -ErrorAction Stop
+    if ($pingResult) {
+        Write-Host "   ✓ PING OK" -ForegroundColor Green
+    } else {
+        Write-Host "   ✗ PING FALHOU" -ForegroundColor Red
+    }
+} catch {
+    Write-Host "   ✗ PING ERRO: $($_.Exception.Message)" -ForegroundColor Red
+}
+
+Write-Host ""
+
+# Teste 3: Conectividade TCP
+Write-Host "3. Testando conectividade TCP na porta $port..." -ForegroundColor Yellow
+try {
+    $tcpResult = Test-NetConnection -ComputerName $hostname -Port $port -WarningAction SilentlyContinue
+    if ($tcpResult.TcpTestSucceeded) {
+        Write-Host "   ✓ TCP CONEXÃO OK" -ForegroundColor Green
+    } else {
+        Write-Host "   ✗ TCP CONEXÃO FALHOU" -ForegroundColor Red
+    }
+} catch {
+    Write-Host "   ✗ TCP ERRO: $($_.Exception.Message)" -ForegroundColor Red
+}
+
+Write-Host ""
+
+# Teste 4: Hosts alternativos
+Write-Host "4. Testando conectividade com hosts alternativos..." -ForegroundColor Yellow
+
+$alternativeHosts = @(
+    @{Name="Google DNS"; Host="8.8.8.8"; Port=53},
+    @{Name="Cloudflare DNS"; Host="1.1.1.1"; Port=53},
+    @{Name="Supabase Alternative"; Host="aws-0-us-east-1.pooler.supabase.com"; Port=5432}
+)
+
+foreach ($altHost in $alternativeHosts) {
+    try {
+        $result = Test-NetConnection -ComputerName $altHost.Host -Port $altHost.Port -WarningAction SilentlyContinue
+        if ($result.TcpTestSucceeded) {
+            Write-Host "   ✓ $($altHost.Name): OK" -ForegroundColor Green
+        } else {
+            Write-Host "   ✗ $($altHost.Name): FALHOU" -ForegroundColor Red
+        }
+    } catch {
+        Write-Host "   ✗ $($altHost.Name): ERRO" -ForegroundColor Red
+    }
+}
+
+Write-Host ""
+
+# Teste 5: Informações de rede
+Write-Host "5. Informações de rede local..." -ForegroundColor Yellow
+$networkConfig = Get-NetIPConfiguration | Where-Object {$_.NetAdapter.Status -eq "Up"}
+Write-Host "   Interface ativa: $($networkConfig.InterfaceAlias)" -ForegroundColor Cyan
+Write-Host "   IP local: $($networkConfig.IPv4Address.IPAddress)" -ForegroundColor Cyan
+Write-Host "   Gateway: $($networkConfig.IPv4DefaultGateway.NextHop)" -ForegroundColor Cyan
+
+Write-Host ""
+Write-Host "=== DIAGNÓSTICO CONCLUÍDO ===" -ForegroundColor Green
+Write-Host ""
+Write-Host "Se todos os testes falharam, pode ser um problema de:" -ForegroundColor Yellow
+Write-Host "- Firewall corporativo/antivírus" -ForegroundColor Yellow
+Write-Host "- Provedor de internet bloqueando Supabase" -ForegroundColor Yellow
+Write-Host "- Problemas temporários no Supabase" -ForegroundColor Yellow
+Write-Host "- Configuração de proxy" -ForegroundColor Yellow
+
+Write-Host ""
+Write-Host "Execute também os endpoints de diagnóstico da API:" -ForegroundColor Cyan
+Write-Host "- GET /api/diagnostics/test-connection" -ForegroundColor Cyan
+Write-Host "- GET /api/diagnostics/test-alternative-hosts" -ForegroundColor Cyan

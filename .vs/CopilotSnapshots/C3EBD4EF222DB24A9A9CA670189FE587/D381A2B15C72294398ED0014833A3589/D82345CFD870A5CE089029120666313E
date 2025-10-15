@@ -1,0 +1,51 @@
+﻿using DaVincNetApi.Configuration;
+using DaVincNetApi.Mediator;
+using DaVincNetApi.Mediator.Notifications;
+using FluentValidation;
+using MediatR;
+using System.Reflection;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Add logging
+builder.Logging.ClearProviders();
+builder.Logging.AddConsole();
+builder.Logging.AddDebug();
+
+builder.Services.AddControllers();
+builder.Services.AddDatabaseConfiguration(builder.Configuration);
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(Assembly.GetExecutingAssembly()));
+builder.Services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
+builder.Services.AddScoped<INotificationHandler<DomainNotification>, DomainNotificationHandler>();
+builder.Services.AddScoped<IMediatorHandler, MediatorHandler>();
+
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+
+var app = builder.Build();
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+
+app.UseHttpsRedirection();
+
+app.UseAuthorization();
+
+app.MapControllers();
+
+// Initialize database with improved error handling
+try
+{
+    app.Services.EnsureDatabaseCreated();
+}
+catch (Exception ex)
+{
+    var logger = app.Services.GetService<ILogger<Program>>();
+    logger?.LogError($"Failed to initialize database: {ex.Message}");
+    // Application continues to run even if database initialization fails
+}
+
+app.Run();

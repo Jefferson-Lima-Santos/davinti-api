@@ -1,0 +1,142 @@
+﻿using DaVincNetApi.Contacts.Commands;
+using DaVincNetApi.Contacts.Repositories;
+using Microsoft.EntityFrameworkCore;
+using System.Net.NetworkInformation;
+using System.Net.Sockets;
+
+namespace DaVincNetApi.Configuration
+{
+    public static class DatabaseConfiguration
+    {
+        public static IServiceCollection AddDatabaseConfiguration(this IServiceCollection services, IConfiguration configuration)
+        {
+            services.AddDbContext<ContactDbContext>(options =>
+                options.UseNpgsql(configuration.GetConnectionString("DefaultConnection"), 
+                    npgsqlOptions => 
+                    {
+                        npgsqlOptions.EnableRetryOnFailure(
+                            maxRetryCount: 3,
+                            maxRetryDelay: TimeSpan.FromSeconds(30),
+                            errorCodesToAdd: null);
+                        npgsqlOptions.CommandTimeout(60);
+                    }));
+
+            services.AddScoped<IContactRepository, ContactRepository>();
+
+            return services;
+        }
+
+        public static async Task<bool> EnsureDatabaseCreatedAsync(this IServiceProvider serviceProvider)
+        {
+            const int maxRetries = 3;
+            const int delayBetweenRetries = 5000; // 5 seconds
+
+            for (int attempt = 1; attempt <= maxRetries; attempt++)
+            {
+                try
+                {
+                    using var scope = serviceProvider.CreateScope();
+                    var context = scope.ServiceProvider.GetRequiredService<ContactDbContext>();
+                    var logger = scope.ServiceProvider.GetService<ILogger<ContactDbContext>>();
+                    
+                    // Test connection first
+                    if (!await TestDatabaseConnectionAsync(context, logger))
+                    {
+                        logger?.LogWarning($"Database connection test failed on attempt {attempt}/{maxRetries}");
+                        
+                        if (attempt < maxRetries)
+                        {
+                            logger?.LogInformation($"Retrying in {delayBetweenRetries/1000} seconds...");
+                            await Task.Delay(delayBetweenRetries);
+                            continue;
+                        }
+                        return false;
+                    }
+
+                    // Ensure database is created
+                    var created = await context.Database.EnsureCreatedAsync();
+                    logger?.LogInformation(created ? "Database created successfully" : "Database already exists");
+                    
+                    return true;
+                }
+                catch (SocketException ex) when (ex.Message.Contains("não é conhecido") || ex.Message.Contains("not known"))
+                {
+                    var logger = serviceProvider.GetService<ILogger<ContactDbContext>>();
+                    logger?.LogError($"Network connectivity issue on attempt {attempt}/{maxRetries}: {ex.Message}");
+                    
+                    if (attempt < maxRetries)
+                    {
+                        logger?.LogInformation($"Retrying database connection in {delayBetweenRetries/1000} seconds...");
+                        await Task.Delay(delayBetweenRetries);
+                    }
+                    else
+                    {
+                        logger?.LogError($"Failed to connect to database after {maxRetries} attempts. Please check your internet connection and database configuration.");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    var logger = serviceProvider.GetService<ILogger<ContactDbContext>>();
+                    logger?.LogError($"Database initialization error on attempt {attempt}/{maxRetries}: {ex.Message}");
+                    
+                    if (attempt < maxRetries)
+                    {
+                        await Task.Delay(delayBetweenRetries);
+                    }
+                    else
+                    {
+                        logger?.LogError($"Failed to initialize database after {maxRetries} attempts: {ex}");
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        private static async Task<bool> TestDatabaseConnectionAsync(ContactDbContext context, ILogger? logger)
+        {
+            try
+            {
+                // Test if we can connect to the database
+                var canConnect = await context.Database.CanConnectAsync();
+                if (canConnect)
+                {
+                    logger?.LogInformation("Database connection test successful");
+                    return true;
+                }
+                
+                logger?.LogWarning("Database connection test failed - cannot connect");
+                return false;
+            }
+            catch (Exception ex)
+            {
+                logger?.LogError($"Database connection test failed: {ex.Message}");
+                return false;
+            }
+        }
+
+        public static void EnsureDatabaseCreated(this IServiceProvider serviceProvider)
+        {
+            try
+            {
+                var task = serviceProvider.EnsureDatabaseCreatedAsync();
+                task.Wait();
+                
+                if (!task.Result)
+                {
+                    var logger = serviceProvider.GetService<ILogger<ContactDbContext>>();
+                    logger?.LogWarning("Database initialization completed with warnings. The application will continue but database operations may fail.");
+                }
+            }
+            catch (AggregateException ex)
+            {
+                var logger = serviceProvider.GetService<ILogger<ContactDbContext>>();
+                logger?.LogError($"Database initialization failed: {ex.InnerException?.Message ?? ex.Message}");
+                
+                // Don't throw the exception to allow the application to start
+                // This allows the application to run even if the database is temporarily unavailable
+                logger?.LogWarning("Application starting without database initialization. Database operations will fail until connection is restored.");
+            }
+        }
+    }
+}

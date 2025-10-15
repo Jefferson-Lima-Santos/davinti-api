@@ -1,0 +1,29 @@
+﻿using DaVincNetApi.Contacts.Repositories;
+
+namespace DaVincNetApi.Configuration
+{
+    public static class DatabaseConfiguration
+    {
+        public static IServiceCollection AddDatabaseConfiguration(this IServiceCollection services, IConfiguration configuration)
+        {
+            var url = configuration["Supabase:Url"];
+            var key = configuration["Supabase:Key"];
+            
+            var options = new Supabase.SupabaseOptions
+            {
+                AutoRefreshToken = true,
+                AutoConnectRealtime = true
+            };
+
+            services.AddSingleton(provider => new Supabase.Client(url, key, options));
+            services.AddScoped<IContactRepository, SupabaseContactRepository>();
+
+            return services;
+        }
+
+        public static void EnsureDatabaseCreated(this IServiceProvider serviceProvider)
+        {
+            // Supabase doesn't need database creation - tables managed via dashboard
+        }
+    }
+}

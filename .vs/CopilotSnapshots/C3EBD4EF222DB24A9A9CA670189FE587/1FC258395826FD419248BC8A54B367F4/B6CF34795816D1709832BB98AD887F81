@@ -1,0 +1,57 @@
+﻿{
+  "AlternativeConnectionStrings": {
+    "Description": "Teste essas connection strings alternativas se a principal não funcionar",
+    "Instructions": "Substitua a 'DefaultConnection' no appsettings.Development.json por uma das opções abaixo",
+    
+    "Option1_ServerSyntax": {
+      "Description": "Formato Server com configurações de timeout estendidas",
+      "ConnectionString": "Server=db.velehcgyhojsvhmxpgvb.supabase.co;Database=postgres;User Id=postgres;Password=davinti1232025;Port=5432;Ssl Mode=Require;Trust Server Certificate=true;Timeout=60;CommandTimeout=60;Connection Idle Lifetime=300;"
+    },
+    
+    "Option2_HostSyntax": {
+      "Description": "Formato Host (NPgsql padrão)",
+      "ConnectionString": "Host=db.velehcgyhojsvhmxpgvb.supabase.co;Database=postgres;Username=postgres;Password=davinti1232025;Port=5432;SSL Mode=Require;Trust Server Certificate=true;Timeout=60;"
+    },
+    
+    "Option3_PostgreSQLURI": {
+      "Description": "Formato URI PostgreSQL",
+      "ConnectionString": "postgresql://postgres:davinti1232025@db.velehcgyhojsvhmxpgvb.supabase.co:5432/postgres?sslmode=require&connect_timeout=60"
+    },
+    
+    "Option4_WithPooling": {
+      "Description": "Com configurações de pooling otimizadas",
+      "ConnectionString": "Host=db.velehcgyhojsvhmxpgvb.supabase.co;Database=postgres;Username=postgres;Password=davinti1232025;Port=5432;SSL Mode=Require;Trust Server Certificate=true;Pooling=true;MinPoolSize=1;MaxPoolSize=10;Connection Idle Lifetime=300;"
+    },
+    
+    "Option5_NoSSL": {
+      "Description": "Sem SSL (apenas para teste - NÃO recomendado para produção)",
+      "ConnectionString": "Host=db.velehcgyhojsvhmxpgvb.supabase.co;Database=postgres;Username=postgres;Password=davinti1232025;Port=5432;SSL Mode=Disable;"
+    },
+    
+    "Option6_AlternativeHost": {
+      "Description": "Usando host alternativo do Supabase (se disponível)",
+      "ConnectionString": "Host=aws-0-us-east-1.pooler.supabase.com;Database=postgres;Username=postgres;Password=davinti1232025;Port=5432;SSL Mode=Require;Trust Server Certificate=true;"
+    }
+  },
+  
+  "LocalFallbackOption": {
+    "Description": "Configure um PostgreSQL local como fallback",
+    "Steps": [
+      "1. Instale PostgreSQL localmente",
+      "2. Crie um banco chamado 'davincnetapi_local'", 
+      "3. Configure a senha 'localpassword' para o usuário postgres",
+      "4. Altere 'UseLocalFallback' para true no appsettings"
+    ],
+    "ConnectionString": "Host=localhost;Database=davincnetapi_local;Username=postgres;Password=localpassword;Port=5432;"
+  },
+  
+  "TroubleshootingSteps": [
+    "1. Execute o script test-connectivity.ps1",
+    "2. Teste os endpoints /api/diagnostics/*",
+    "3. Verifique se o projeto Supabase está ativo",
+    "4. Teste diferentes connection strings acima",
+    "5. Configure fallback local se necessário",
+    "6. Verifique firewall/antivírus/proxy",
+    "7. Teste em uma rede diferente (mobile hotspot)"
+  ]
+}

@@ -1,0 +1,57 @@
+﻿using DaVincNetApi.Contacts.Entities;
+using Microsoft.EntityFrameworkCore;
+
+namespace DaVincNetApi.Contacts.Repositories
+{
+    public class ContactDbContext : DbContext
+    {
+        public ContactDbContext(DbContextOptions<ContactDbContext> options) : base(options)
+        {
+        }
+
+        public DbSet<Contact> Contacts { get; set; }
+        public DbSet<Telefone> Telefones { get; set; }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<Contact>(entity =>
+            {
+                entity.ToTable("Contact");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Id)
+                    .HasColumnName("ID")
+                    .UseIdentityColumn();
+                entity.Property(e => e.Nome)
+                    .HasColumnName("NOME")
+                    .HasMaxLength(100)
+                    .IsRequired();
+                entity.Property(e => e.Idade)
+                    .HasColumnName("IDADE")
+                    .IsRequired();
+            });
+
+            modelBuilder.Entity<Telefone>(entity =>
+            {
+                entity.ToTable("Telefone");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Id)
+                    .HasColumnName("ID")
+                    .UseIdentityColumn();
+                entity.Property(e => e.IdContato)
+                    .HasColumnName("IDCONTATO")
+                    .IsRequired();
+                entity.Property(e => e.Numero)
+                    .HasColumnName("NUMERO")
+                    .HasMaxLength(16)
+                    .IsRequired();
+
+                entity.HasOne(e => e.Contact)
+                    .WithMany(c => c.Telefones)
+                    .HasForeignKey(e => e.IdContato)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            base.OnModelCreating(modelBuilder);
+        }
+    }
+}

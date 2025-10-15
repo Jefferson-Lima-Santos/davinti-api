@@ -1,0 +1,51 @@
+﻿using DaVincNetApi.Contacts.Commands;
+using DaVincNetApi.Contacts.Entities;
+using Microsoft.EntityFrameworkCore;
+
+namespace DaVincNetApi.Contacts.Repositories
+{
+    public class ContactRepository : IContactRepository
+    {
+        private readonly ContactDbContext _context;
+
+        public ContactRepository(ContactDbContext context)
+        {
+            _context = context;
+        }
+
+        public async Task<long> CreateAsync(Contact contact, CancellationToken cancellationToken)
+        {
+            _context.Contacts.Add(contact);
+            await _context.SaveChangesAsync(cancellationToken);
+            return contact.Id;
+        }
+
+        public async Task<Contact?> GetByNomeAsync(string nome, CancellationToken cancellationToken)
+        {
+            return await _context.Contacts
+                .Include(c => c.Telefones)
+                .FirstOrDefaultAsync(c => c.Nome == nome, cancellationToken);
+        }
+
+        public async Task<Contact?> GetByIdAsync(long id, CancellationToken cancellationToken)
+        {
+            return await _context.Contacts
+                .Include(c => c.Telefones)
+                .FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
+        }
+
+        public async Task<long> CreateTelefoneAsync(Telefone telefone, CancellationToken cancellationToken)
+        {
+            _context.Telefones.Add(telefone);
+            await _context.SaveChangesAsync(cancellationToken);
+            return telefone.Id;
+        }
+
+        public async Task<List<Contact>> GetAllAsync(CancellationToken cancellationToken)
+        {
+            return await _context.Contacts
+                .Include(c => c.Telefones)
+                .ToListAsync(cancellationToken);
+        }
+    }
+}

@@ -1,0 +1,73 @@
+﻿using DaVincNetApi.Contacts.Repositories;
+using DaVincNetApi.Configuration;
+using Supabase;
+
+namespace DaVincNetApi.Configuration
+{
+    public static class DatabaseConfiguration
+    {
+        public static IServiceCollection AddDatabaseConfiguration(this IServiceCollection services, IConfiguration configuration)
+        {
+            // Configure Supabase settings
+            var supabaseSettings = new SupabaseSettings();
+            configuration.GetSection("Supabase").Bind(supabaseSettings);
+            services.AddSingleton(supabaseSettings);
+
+            // Add Supabase client
+            services.AddSingleton<Client>(provider =>
+            {
+                var settings = provider.GetRequiredService<SupabaseSettings>();
+                
+                var options = new SupabaseOptions
+                {
+                    AutoRefreshToken = true,
+                    AutoConnectRealtime = false // Disabled for API usage
+                };
+
+                return new Client(settings.Url, settings.Key, options);
+            });
+
+            // Register repository using Supabase
+            services.AddScoped<IContactRepository, SupabaseContactRepository>();
+
+            return services;
+        }
+
+        public static async Task EnsureDatabaseCreatedAsync(this IServiceProvider serviceProvider)
+        {
+            try
+            {
+                var supabaseClient = serviceProvider.GetRequiredService<Client>();
+                var logger = serviceProvider.GetService<ILogger<Client>>();
+                
+                // Test connection by trying to fetch data (this will verify the connection)
+                logger?.LogInformation("Testing Supabase connection...");
+                
+                // Try to connect and validate
+                await supabaseClient.Auth.RefreshSession();
+                
+                logger?.LogInformation("Supabase connection established successfully");
+            }
+            catch (Exception ex)
+            {
+                var logger = serviceProvider.GetService<ILogger<Client>>();
+                logger?.LogWarning($"Supabase connection test failed: {ex.Message}");
+                // Don't throw - let the application start
+            }
+        }
+
+        public static void EnsureDatabaseCreated(this IServiceProvider serviceProvider)
+        {
+            try
+            {
+                var task = serviceProvider.EnsureDatabaseCreatedAsync();
+                task.Wait();
+            }
+            catch (Exception ex)
+            {
+                var logger = serviceProvider.GetService<ILogger<Client>>();
+                logger?.LogWarning($"Database connection test failed: {ex.Message}");
+            }
+        }
+    }
+}

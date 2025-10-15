@@ -1,0 +1,49 @@
+﻿-- SQL para alterar as tabelas Contact e Telefone para usar UUID
+-- Execute este SQL no Supabase SQL Editor
+
+-- 1. Remover as tabelas antigas se existirem
+DROP TABLE IF EXISTS "Telefone" CASCADE;
+DROP TABLE IF EXISTS "Contact" CASCADE;
+
+-- 2. Criar tabela Contact com UUID
+CREATE TABLE "Contact" (
+    "ID" UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    "NOME" VARCHAR(100) NOT NULL,
+    "IDADE" INTEGER NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- 3. Criar tabela Telefone com UUID para relacionamento
+CREATE TABLE "Telefone" (
+    "ID" UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    "IDCONTATO" UUID NOT NULL,
+    "NUMERO" VARCHAR(16) NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    FOREIGN KEY ("IDCONTATO") REFERENCES "Contact" ("ID") ON DELETE CASCADE
+);
+
+-- 4. Habilitar RLS (Row Level Security) se necessário
+ALTER TABLE "Contact" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "Telefone" ENABLE ROW LEVEL SECURITY;
+
+-- 5. Criar políticas básicas (permite acesso público para desenvolvimento)
+CREATE POLICY "Allow all operations" ON "Contact" FOR ALL USING (true);
+CREATE POLICY "Allow all operations" ON "Telefone" FOR ALL USING (true);
+
+-- 6. Criar índices para melhor performance
+CREATE INDEX idx_contact_nome ON "Contact" ("NOME");
+CREATE INDEX idx_telefone_contact ON "Telefone" ("IDCONTATO");
+
+-- 7. Comentários nas tabelas
+COMMENT ON TABLE "Contact" IS 'Tabela de contatos com UUID como primary key';
+COMMENT ON TABLE "Telefone" IS 'Tabela de telefones relacionados aos contatos';
+COMMENT ON COLUMN "Contact"."ID" IS 'Identificador único UUID do contato';
+COMMENT ON COLUMN "Telefone"."IDCONTATO" IS 'Chave estrangeira UUID para o contato';
+
+-- Verificar se as tabelas foram criadas corretamente
+SELECT table_name, column_name, data_type 
+FROM information_schema.columns 
+WHERE table_name IN ('Contact', 'Telefone') 
+ORDER BY table_name, ordinal_position;

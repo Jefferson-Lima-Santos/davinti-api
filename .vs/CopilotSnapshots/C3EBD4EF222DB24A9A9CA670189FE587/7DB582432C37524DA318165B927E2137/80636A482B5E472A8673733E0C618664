@@ -1,0 +1,111 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using Supabase;
+using DaVincNetApi.Contacts.Entities;
+
+namespace DaVincNetApi.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    public class SupabaseTestController : ControllerBase
+    {
+        private readonly Client _supabaseClient;
+        private readonly ILogger<SupabaseTestController> _logger;
+
+        public SupabaseTestController(Client supabaseClient, ILogger<SupabaseTestController> logger)
+        {
+            _supabaseClient = supabaseClient;
+            _logger = logger;
+        }
+
+        [HttpGet("connection-test")]
+        public async Task<IActionResult> TestConnection()
+        {
+            try
+            {
+                _logger.LogInformation("Testing Supabase connection...");
+                
+                // Test basic connection by trying to fetch contacts
+                var result = await _supabaseClient
+                    .From<Contact>()
+                    .Limit(1)
+                    .Get();
+
+                return Ok(new 
+                { 
+                    Success = true, 
+                    Message = "Supabase connection successful",
+                    RecordCount = result?.Models?.Count ?? 0,
+                    Timestamp = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Supabase connection test failed");
+                return StatusCode(500, new 
+                { 
+                    Success = false, 
+                    Message = ex.Message,
+                    Timestamp = DateTime.UtcNow
+                });
+            }
+        }
+
+        [HttpGet("contacts")]
+        public async Task<IActionResult> GetContacts()
+        {
+            try
+            {
+                var result = await _supabaseClient
+                    .From<Contact>()
+                    .Get();
+
+                return Ok(new 
+                { 
+                    Success = true,
+                    Data = result?.Models ?? new List<Contact>(),
+                    Count = result?.Models?.Count ?? 0
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error fetching contacts from Supabase");
+                return StatusCode(500, new { Success = false, Message = ex.Message });
+            }
+        }
+
+        [HttpPost("test-insert")]
+        public async Task<IActionResult> TestInsert([FromBody] TestContactDto contact)
+        {
+            try
+            {
+                var newContact = new Contact
+                {
+                    Nome = contact.Nome,
+                    Idade = contact.Idade
+                };
+
+                var result = await _supabaseClient
+                    .From<Contact>()
+                    .Insert(newContact);
+
+                return Ok(new 
+                { 
+                    Success = true,
+                    Message = "Contact inserted successfully",
+                    Data = result?.Models?.FirstOrDefault()
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error inserting contact to Supabase");
+                return StatusCode(500, new { Success = false, Message = ex.Message });
+            }
+        }
+    }
+
+    public class TestContactDto
+    {
+        public string Nome { get; set; } = string.Empty;
+        public int Idade { get; set; }
+    }
+}

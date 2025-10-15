@@ -1,0 +1,43 @@
+﻿-- SQL para alterar as tabelas Contact e Telefone para usar UUID
+
+-- 1. Criar a nova estrutura das tabelas com UUID
+-- Remover as tabelas antigas e recriar com UUID
+DROP TABLE IF EXISTS public."Telefone" CASCADE;
+DROP TABLE IF EXISTS public."Contact" CASCADE;
+
+-- Criar tabela Contact com UUID
+CREATE TABLE public."Contact" (
+    "ID" UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    "NOME" VARCHAR(100) NOT NULL,
+    "IDADE" INTEGER NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Criar tabela Telefone com UUID para relacionamento
+CREATE TABLE public."Telefone" (
+    "ID" UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    "IDCONTATO" UUID NOT NULL,
+    "NUMERO" VARCHAR(16) NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    FOREIGN KEY ("IDCONTATO") REFERENCES public."Contact" ("ID") ON DELETE CASCADE
+);
+
+-- Habilitar RLS (Row Level Security) se necessário
+ALTER TABLE public."Contact" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."Telefone" ENABLE ROW LEVEL SECURITY;
+
+-- Criar políticas básicas (permite acesso público para desenvolvimento)
+CREATE POLICY "Allow all operations" ON public."Contact" FOR ALL USING (true);
+CREATE POLICY "Allow all operations" ON public."Telefone" FOR ALL USING (true);
+
+-- Criar índices para melhor performance
+CREATE INDEX idx_contact_nome ON public."Contact" ("NOME");
+CREATE INDEX idx_telefone_contact ON public."Telefone" ("IDCONTATO");
+
+-- Comentários nas tabelas
+COMMENT ON TABLE public."Contact" IS 'Tabela de contatos com UUID como primary key';
+COMMENT ON TABLE public."Telefone" IS 'Tabela de telefones relacionados aos contatos';
+COMMENT ON COLUMN public."Contact"."ID" IS 'Identificador único UUID do contato';
+COMMENT ON COLUMN public."Telefone"."IDCONTATO" IS 'Chave estrangeira UUID para o contato';

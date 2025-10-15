@@ -1,0 +1,25 @@
+﻿using MediatR;
+using Microsoft.AspNetCore.Mvc;
+using DaVincNetApi.Mediator;
+using DaVincNetApi.Mediator.Notifications;
+using DaVincNetApi.Contacts.Commands;
+
+namespace DaVincNetApi.Api.Controllers;
+
+[ApiController]
+[Route("api/[controller]")]
+public class ContactsController(
+    ILogger<ContactsController> logger,
+    INotificationHandler<DomainNotification> notifications, 
+    IMediatorHandler mediator) : ApiController(logger, notifications)
+{
+    private readonly IMediatorHandler _mediator = mediator;
+
+    [HttpPost]
+    public async Task<IActionResult> CreateContact([FromBody] CreateContactCommand command,
+            CancellationToken cancellationToken)
+    {
+        var result = await _mediator.SendCommand(command, cancellationToken);
+        return ResponseApi(result);
+    }
+}

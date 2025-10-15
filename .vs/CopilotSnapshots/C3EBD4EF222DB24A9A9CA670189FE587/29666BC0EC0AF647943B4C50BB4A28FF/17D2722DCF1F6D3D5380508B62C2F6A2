@@ -1,0 +1,47 @@
+﻿using DaVincNetApi.Contacts.Repositories;
+using DaVincNetApi.Mappings;
+
+namespace DaVincNetApi.Configuration
+{
+    public static class DatabaseConfiguration
+    {
+        public static IServiceCollection AddDatabaseConfiguration(this IServiceCollection services, IConfiguration configuration)
+        {
+            var url = configuration["Supabase:Url"];
+            var key = configuration["Supabase:Key"];
+            
+            var options = new Supabase.SupabaseOptions
+            {
+                AutoRefreshToken = true,
+                AutoConnectRealtime = true
+            };
+
+            services.AddSingleton(provider => new Supabase.Client(url, key, options));
+            services.AddScoped<IContactRepository, SupabaseContactRepository>();
+
+            return services;
+        }
+
+        public static async Task EnsureDatabaseCreatedAsync(this IServiceProvider serviceProvider)
+        {
+            var supabaseClient = serviceProvider.GetRequiredService<Supabase.Client>();
+            var logger = serviceProvider.GetRequiredService<ILogger<DatabaseConfiguration>>();
+            
+            await DatabaseMappings.InitializeDatabaseAsync(supabaseClient, logger);
+        }
+
+        public static void EnsureDatabaseCreated(this IServiceProvider serviceProvider)
+        {
+            try
+            {
+                var task = serviceProvider.EnsureDatabaseCreatedAsync();
+                task.Wait();
+            }
+            catch (Exception ex)
+            {
+                var logger = serviceProvider.GetService<ILogger<DatabaseConfiguration>>();
+                logger?.LogWarning($"Database initialization failed: {ex.Message}");
+            }
+        }
+    }
+}

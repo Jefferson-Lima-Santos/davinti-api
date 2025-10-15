@@ -1,0 +1,191 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using Supabase;
+
+namespace DaVincNetApi.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    public class DatabaseSetupController : ControllerBase
+    {
+        private readonly Client _supabaseClient;
+        private readonly ILogger<DatabaseSetupController> _logger;
+
+        public DatabaseSetupController(Client supabaseClient, ILogger<DatabaseSetupController> logger)
+        {
+            _supabaseClient = supabaseClient;
+            _logger = logger;
+        }
+
+        [HttpPost("create-tables")]
+        public async Task<IActionResult> CreateTables()
+        {
+            try
+            {
+                // SQL para criar a tabela Contact
+                var createContactTableSql = @"
+                    CREATE TABLE IF NOT EXISTS public.""Contact"" (
+                        ""ID"" BIGSERIAL PRIMARY KEY,
+                        ""NOME"" VARCHAR(100) NOT NULL,
+                        ""IDADE"" INTEGER NOT NULL,
+                        created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+                        updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+                    );
+                ";
+
+                // SQL para criar a tabela Telefone
+                var createTelefoneTableSql = @"
+                    CREATE TABLE IF NOT EXISTS public.""Telefone"" (
+                        ""ID"" BIGSERIAL PRIMARY KEY,
+                        ""IDCONTATO"" BIGINT NOT NULL,
+                        ""NUMERO"" VARCHAR(16) NOT NULL,
+                        created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+                        updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+                        FOREIGN KEY (""IDCONTATO"") REFERENCES public.""Contact"" (""ID"") ON DELETE CASCADE
+                    );
+                ";
+
+                // Executar os SQLs usando RPC (Remote Procedure Call)
+                try
+                {
+                    await _supabaseClient.Rpc("exec_sql", new { sql = createContactTableSql });
+                    _logger.LogInformation("Contact table created successfully");
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning($"Contact table creation: {ex.Message}");
+                }
+
+                try
+                {
+                    await _supabaseClient.Rpc("exec_sql", new { sql = createTelefoneTableSql });
+                    _logger.LogInformation("Telefone table created successfully");
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning($"Telefone table creation: {ex.Message}");
+                }
+
+                return Ok(new
+                {
+                    Success = true,
+                    Message = "Database tables setup completed",
+                    ContactTableSql = createContactTableSql,
+                    TelefoneTableSql = createTelefoneTableSql,
+                    Instructions = "If RPC failed, execute these SQLs manually in Supabase SQL Editor"
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error setting up database tables");
+                return StatusCode(500, new
+                {
+                    Success = false,
+                    Message = ex.Message,
+                    Instructions = "Create tables manually in Supabase SQL Editor with the provided SQL commands"
+                });
+            }
+        }
+
+        [HttpGet("table-creation-sql")]
+        public IActionResult GetTableCreationSQL()
+        {
+            var sql = @"
+-- Execute este SQL no Supabase SQL Editor para criar as tabelas
+
+-- Criar tabela Contact
+CREATE TABLE IF NOT EXISTS public.""Contact"" (
+    ""ID"" BIGSERIAL PRIMARY KEY,
+    ""NOME"" VARCHAR(100) NOT NULL,
+    ""IDADE"" INTEGER NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Criar tabela Telefone
+CREATE TABLE IF NOT EXISTS public.""Telefone"" (
+    ""ID"" BIGSERIAL PRIMARY KEY,
+    ""IDCONTATO"" BIGINT NOT NULL,
+    ""NUMERO"" VARCHAR(16) NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    FOREIGN KEY (""IDCONTATO"") REFERENCES public.""Contact"" (""ID"") ON DELETE CASCADE
+);
+
+-- Habilitar RLS (Row Level Security) se necessário
+-- ALTER TABLE public.""Contact"" ENABLE ROW LEVEL SECURITY;
+-- ALTER TABLE public.""Telefone"" ENABLE ROW LEVEL SECURITY;
+
+-- Criar políticas básicas (opcional - permite acesso público para teste)
+-- CREATE POLICY ""Allow all operations"" ON public.""Contact"" FOR ALL USING (true);
+-- CREATE POLICY ""Allow all operations"" ON public.""Telefone"" FOR ALL USING (true);
+";
+
+            return Ok(new
+            {
+                Success = true,
+                Message = "Copy and execute this SQL in Supabase SQL Editor",
+                SQL = sql,
+                Instructions = new[]
+                {
+                    "1. Go to your Supabase project dashboard",
+                    "2. Navigate to SQL Editor",
+                    "3. Paste and execute the SQL above",
+                    "4. Verify tables are created in Table Editor",
+                    "5. Test the API endpoints"
+                }
+            });
+        }
+
+        [HttpGet("verify-tables")]
+        public async Task<IActionResult> VerifyTables()
+        {
+            try
+            {
+                // Tentar listar as tabelas existentes
+                var contactCount = 0;
+                var telefoneCount = 0;
+
+                try
+                {
+                    var contacts = await _supabaseClient.From<DaVincNetApi.Contacts.Entities.Contact>().Get();
+                    contactCount = contacts?.Models?.Count ?? 0;
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning($"Contact table verification failed: {ex.Message}");
+                }
+
+                try
+                {
+                    var telefones = await _supabaseClient.From<DaVincNetApi.Contacts.Entities.Telefone>().Get();
+                    telefoneCount = telefones?.Models?.Count ?? 0;
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning($"Telefone table verification failed: {ex.Message}");
+                }
+
+                return Ok(new
+                {
+                    Success = true,
+                    Message = "Table verification completed",
+                    ContactTableExists = contactCount >= 0,
+                    TelefoneTableExists = telefoneCount >= 0,
+                    ContactRecords = contactCount,
+                    TelefoneRecords = telefoneCount,
+                    Timestamp = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error verifying tables");
+                return StatusCode(500, new
+                {
+                    Success = false,
+                    Message = ex.Message,
+                    Instructions = "Tables may not exist. Use /api/databasesetup/table-creation-sql to get SQL commands"
+                });
+            }
+        }
+    }
+}

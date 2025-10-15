@@ -1,0 +1,174 @@
+﻿using DaVincNetApi.Utilities;
+using Microsoft.AspNetCore.Mvc;
+using System.Net.NetworkInformation;
+using System.Net.Sockets;
+using System.Text.RegularExpressions;
+
+namespace DaVincNetApi.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    public class DiagnosticsController : ControllerBase
+    {
+        private readonly IConfiguration _configuration;
+        private readonly ILogger<DiagnosticsController> _logger;
+
+        public DiagnosticsController(IConfiguration configuration, ILogger<DiagnosticsController> logger)
+        {
+            _configuration = configuration;
+            _logger = logger;
+        }
+
+        [HttpGet("test-connection")]
+        public async Task<IActionResult> TestConnection()
+        {
+            try
+            {
+                var connectionString = _configuration.GetConnectionString("DefaultConnection");
+                if (string.IsNullOrEmpty(connectionString))
+                {
+                    return BadRequest("Connection string not found");
+                }
+
+                // Extract hostname from connection string
+                var hostPattern = @"(?:Host|Server)=([^;]+)";
+                var portPattern = @"Port=(\d+)";
+                
+                var hostMatch = Regex.Match(connectionString, hostPattern, RegexOptions.IgnoreCase);
+                var portMatch = Regex.Match(connectionString, portPattern, RegexOptions.IgnoreCase);
+
+                if (!hostMatch.Success)
+                {
+                    return BadRequest("Could not extract hostname from connection string");
+                }
+
+                var hostname = hostMatch.Groups[1].Value;
+                var port = portMatch.Success ? int.Parse(portMatch.Groups[1].Value) : 5432;
+
+                _logger.LogInformation($"Testing connection to {hostname}:{port}");
+
+                // Run comprehensive diagnostics
+                var diagnostics = await NetworkDiagnostics.DiagnoseConnectionAsync(hostname, port);
+                
+                // Additional tests
+                var additionalTests = new List<string>();
+                
+                // Test DNS resolution
+                try
+                {
+                    var addresses = await System.Net.Dns.GetHostAddressesAsync(hostname);
+                    additionalTests.Add($"DNS Resolution: SUCCESS - {string.Join(", ", addresses.Select(a => a.ToString()))}");
+                }
+                catch (Exception ex)
+                {
+                    additionalTests.Add($"DNS Resolution: FAILED - {ex.Message}");
+                }
+
+                // Test different connection methods
+                try
+                {
+                    using var tcpClient = new TcpClient();
+                    var connectTask = tcpClient.ConnectAsync(hostname, port);
+                    var timeoutTask = Task.Delay(10000);
+                    
+                    var completedTask = await Task.WhenAny(connectTask, timeoutTask);
+                    
+                    if (completedTask == connectTask && tcpClient.Connected)
+                    {
+                        additionalTests.Add($"Direct TCP Connection: SUCCESS");
+                    }
+                    else
+                    {
+                        additionalTests.Add($"Direct TCP Connection: FAILED - Timeout or connection refused");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    additionalTests.Add($"Direct TCP Connection: FAILED - {ex.Message}");
+                }
+
+                // Hide sensitive information from connection string
+                var safeConnectionString = connectionString;
+                if (connectionString.Contains("Password="))
+                {
+                    var passwordMatch = Regex.Match(connectionString, @"Password=([^;]+)", RegexOptions.IgnoreCase);
+                    if (passwordMatch.Success)
+                    {
+                        safeConnectionString = connectionString.Replace(passwordMatch.Groups[1].Value, "***");
+                    }
+                }
+
+                var result = new
+                {
+                    Hostname = hostname,
+                    Port = port,
+                    ConnectionString = safeConnectionString,
+                    NetworkDiagnostics = diagnostics,
+                    AdditionalTests = additionalTests,
+                    Timestamp = DateTime.UtcNow
+                };
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error during connection test");
+                return StatusCode(500, new { Error = ex.Message });
+            }
+        }
+
+        [HttpGet("test-alternative-hosts")]
+        public async Task<IActionResult> TestAlternativeHosts()
+        {
+            var hostsToTest = new[]
+            {
+                "db.velehcgyhojsvhmxpgvb.supabase.co",
+                "aws-0-us-east-1.pooler.supabase.com", // Alternative Supabase pooler
+                "8.8.8.8", // Google DNS
+                "1.1.1.1", // Cloudflare DNS
+            };
+
+            var results = new List<object>();
+
+            foreach (var host in hostsToTest)
+            {
+                try
+                {
+                    var diagnostics = await NetworkDiagnostics.DiagnoseConnectionAsync(host, host.Contains("supabase") ? 5432 : 53);
+                    results.Add(new { Host = host, Result = "SUCCESS", Details = diagnostics });
+                }
+                catch (Exception ex)
+                {
+                    results.Add(new { Host = host, Result = "FAILED", Error = ex.Message });
+                }
+            }
+
+            return Ok(results);
+        }
+
+        [HttpGet("connection-string-formats")]
+        public IActionResult GetConnectionStringFormats()
+        {
+            var formats = new[]
+            {
+                new
+                {
+                    Name = "Npgsql Standard",
+                    Format = "Host=db.velehcgyhojsvhmxpgvb.supabase.co;Database=postgres;Username=postgres;Password=***;Port=5432;SSL Mode=Require;Trust Server Certificate=true;"
+                },
+                new
+                {
+                    Name = "PostgreSQL URI",
+                    Format = "postgresql://postgres:***@db.velehcgyhojsvhmxpgvb.supabase.co:5432/postgres?sslmode=require"
+                },
+                new
+                {
+                    Name = "Server Syntax",
+                    Format = "Server=db.velehcgyhojsvhmxpgvb.supabase.co;Database=postgres;User Id=postgres;Password=***;Port=5432;Ssl Mode=Require;Trust Server Certificate=true;"
+                }
+            };
+
+            return Ok(formats);
+        }
+    }
+}
